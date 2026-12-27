@@ -1,6 +1,6 @@
 # Working on this public repository
 
-This repository is the canonical source for Wojod Status. Save future authorized
+This repository is the canonical source for Whats Status. Save future authorized
 code changes here as commits so the shared repository link always exposes the
 latest published source. Verify the current branch and upstream before writing.
 

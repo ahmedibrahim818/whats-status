@@ -1,4 +1,4 @@
-# Wojod Status
+# Whats Status
 
 An Arabic WhatsApp Status scheduler with independent media schedules and an
 optional multi-account Cloudflare deployment. **This repository contains source
