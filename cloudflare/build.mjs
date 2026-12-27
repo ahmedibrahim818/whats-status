@@ -1,0 +1,15 @@
+import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const files={};
+for(const name of ['package.json','package-lock.json'])files[name]=await readFile(new URL('../'+name,import.meta.url),'utf8');
+for(const directory of ['src','public'])for(const name of await readdir(new URL('../'+directory,import.meta.url)))files[directory+'/'+name]=await readFile(new URL('../'+directory+'/'+name,import.meta.url),'utf8');
+files['cloudflare/privacy.js']=await readFile(new URL('./privacy.js',import.meta.url),'utf8');
+files['cloudflare/media.js']=await readFile(new URL('./media.js',import.meta.url),'utf8');
+files['cloudflare/ledger.js']=await readFile(new URL('./ledger.js',import.meta.url),'utf8');
+const content=JSON.stringify(files);
+await writeFile(new URL('./bundle.js',import.meta.url),'export default '+content+';\n');
+const assets={};for(const [path,file,type]of [['/','index.html','text/html; charset=utf-8'],['/app.js','app.js','application/javascript; charset=utf-8'],['/style.css','style.css','text/css; charset=utf-8']])assets[path]={type,body:files['public/'+file]};
+await writeFile(new URL('./assets.js',import.meta.url),'export default '+JSON.stringify(assets)+';\n');
+const digest=createHash('sha256').update(content).digest('hex').slice(0,16);
+await writeFile(new URL('./build-info.json',import.meta.url),JSON.stringify({runtimeVersion:digest},null,2)+'\n');
+console.log('Cloudflare bundle built: '+digest);

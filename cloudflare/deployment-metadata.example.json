@@ -1,0 +1,50 @@
+{
+  "main_module": "worker.js",
+  "compatibility_date": "2026-12-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "bindings": [
+    {
+      "type": "durable_object_namespace",
+      "name": "STATUS_ACCOUNT",
+      "class_name": "StatusAccount"
+    },
+    {
+      "type": "plain_text",
+      "name": "PUBLIC_ORIGIN",
+      "text": "https://status.example.com"
+    },
+    {
+      "type": "plain_text",
+      "name": "RUNTIME_VERSION",
+      "text": "REPLACE_WITH_BUILD_RUNTIME_VERSION"
+    },
+    {
+      "type": "durable_object_namespace",
+      "name": "DIRECTORY",
+      "class_name": "AccountDirectory"
+    }
+  ],
+  "keep_bindings": [
+    "secret_text"
+  ],
+  "containers": [
+    {
+      "class_name": "StatusAccount"
+    }
+  ],
+  "limits": {
+    "cpu_ms": 1000
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "code_update_strategy": {
+    "mode": "immediate"
+  }
+}

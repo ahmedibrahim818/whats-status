@@ -1,0 +1,11 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{validatePrivacy,resolveAudience,savedContacts}from'../cloudflare/privacy.js';
+const pn='201000000001@s.whatsapp.net',lid='123456789012345@lid',pn2='201000000002@s.whatsapp.net',unknown='201000000003@s.whatsapp.net';
+const contacts=[{jid:pn,pn,lid,saved:1,name:'One'},{jid:lid,pn,lid,saved:1,name:'One'},{jid:pn2,saved:1,name:'Two'},{jid:unknown,saved:0,name:'Push name only'}];
+const policy=(mode,selected=[])=>validatePrivacy({mode,selected});
+test('My Contacts includes saved contacts once per identity and excludes unsaved chats',()=>{assert.deepEqual(resolveAudience(policy('contacts'),contacts).recipients.sort(),[pn,pn2]);assert.equal(savedContacts(contacts).length,2);});
+test('exclusion by LID excludes matching phone, even through duplicate rows',()=>{assert.deepEqual(resolveAudience(policy('exclude',[lid]),contacts).recipients,[pn2]);});
+test('only-share accepts chosen saved contacts; never adds unsaved or unchosen contacts',()=>{assert.deepEqual(resolveAudience(policy('only',[lid,unknown]),contacts).recipients,[pn]);});
+test('blocked and own identities always excluded through alias mappings',()=>{assert.deepEqual(resolveAudience(policy('contacts'),contacts,[lid],[pn2]).recipients,[]);});
+test('privacy defaults fail closed; empty only list and invalid JIDs rejected',()=>{assert.throws(()=>resolveAudience({mode:'contacts',confirmed:false},contacts),/PRIVACY_NOT_CONFIRMED/);assert.throws(()=>policy('only',[]),/EMPTY_AUDIENCE/);assert.throws(()=>policy('only',['group@g.us']),/INVALID_PRIVACY/);});
+test('legacy explicit audience remains narrow and is never silently changed to all contacts',()=>{assert.deepEqual(resolveAudience({mode:'only',selected:[unknown],source:'legacy',confirmed:true},contacts).recipients,[unknown]);});
